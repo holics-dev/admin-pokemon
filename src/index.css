@@ -1,0 +1,374 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/nunito-sans";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: 'Nunito Sans Variable', sans-serif;
+    --font-sans: 'Nunito Sans Variable', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.511 0.096 186.391);
+  --primary-foreground: oklch(0.984 0.014 180.72);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
+  --chart-1: oklch(0.855 0.138 181.071);
+  --chart-2: oklch(0.704 0.14 182.503);
+  --chart-3: oklch(0.6 0.118 184.704);
+  --chart-4: oklch(0.511 0.096 186.391);
+  --chart-5: oklch(0.437 0.078 188.216);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.141 0.005 285.823);
+  --sidebar-primary: oklch(0.6 0.118 184.704);
+  --sidebar-primary-foreground: oklch(0.984 0.014 180.72);
+  --sidebar-accent: oklch(0.967 0.001 286.375);
+  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
+  --sidebar-border: oklch(0.92 0.004 286.32);
+  --sidebar-ring: oklch(0.705 0.015 286.067);
+}
+
+.dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.437 0.078 188.216);
+  --primary-foreground: oklch(0.984 0.014 180.72);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.552 0.016 285.938);
+  --chart-1: oklch(0.855 0.138 181.071);
+  --chart-2: oklch(0.704 0.14 182.503);
+  --chart-3: oklch(0.6 0.118 184.704);
+  --chart-4: oklch(0.511 0.096 186.391);
+  --chart-5: oklch(0.437 0.078 188.216);
+  --sidebar: oklch(0.21 0.006 285.885);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.704 0.14 182.503);
+  --sidebar-primary-foreground: oklch(0.277 0.046 192.524);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.552 0.016 285.938);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1, h2 {
+    font-weight: 800;
+  }
+}
+
+[data-sidebar="menu-button"][data-active]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(180deg, #10b981, #059669, #34d399);
+  box-shadow: 0 0 8px 2px rgba(16, 185, 129, 0.5), 0 0 20px 4px rgba(5, 150, 105, 0.25);
+}
+
+[data-sidebar="menu-button"][data-active]::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(to left, rgba(16, 185, 129, 0.06), transparent 60%);
+  pointer-events: none;
+}
+
+.btn-press {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), filter 150ms ease;
+  will-change: transform;
+}
+.btn-press:active {
+  transform: scale(0.94);
+  filter: brightness(0.85);
+}
+.btn-press:hover {
+  transform: translateY(-1px);
+}
+.btn-press:active:hover {
+  transform: scale(0.94);
+}
+
+[data-sonner-toaster] [data-close-button] {
+  position: absolute !important;
+  right: 8px !important;
+  top: 50% !important;
+  left: auto !important;
+  transform: translateY(-50%) !important;
+  background: rgba(255,255,255,0.06) !important;
+  border: 1px solid rgba(255,255,255,0.1) !important;
+  color: #a1a1aa !important;
+  border-radius: 8px !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 1 !important;
+}
+[data-sonner-toaster] [data-close-button]:hover {
+  background: rgba(255,255,255,0.12) !important;
+  color: #fafafa !important;
+}
+[data-sonner-toast] [data-icon] {
+  color: #a1a1aa !important;
+}
+[data-sonner-toast][data-type="success"] [data-icon] {
+  color: #10b981 !important;
+}
+[data-sonner-toast][data-type="error"] [data-icon] {
+  color: #ef4444 !important;
+}
+
+::-webkit-datetime-edit { color: #a1a1aa; font-size: 12px; }
+::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+::-webkit-datetime-edit-month-field,
+::-webkit-datetime-edit-day-field,
+::-webkit-datetime-edit-year-field { color: #e4e4e7; }
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.heroui-calendar .rdp-root {
+  --rdp-accent-color: var(--primary);
+  --rdp-range_middle-background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+  --rdp-range_middle-color: color-mix(in srgb, var(--primary) 60%, white);
+  --rdp-day-width: 36px;
+  --rdp-day-height: 36px;
+  color: #e4e4e7;
+  font-size: 13px;
+}
+.heroui-calendar .rdp-month_caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.heroui-calendar .rdp-caption_label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fafafa;
+}
+.heroui-calendar .rdp-nav {
+  display: flex;
+  gap: 2px;
+}
+.heroui-calendar .rdp-button_previous,
+.heroui-calendar .rdp-button_next {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: #71717a;
+  transition: all 150ms;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.heroui-calendar .rdp-button_previous:hover,
+.heroui-calendar .rdp-button_next:hover {
+  background: rgba(255,255,255,0.06);
+  color: #fafafa;
+}
+.heroui-calendar .rdp-weekday {
+  font-size: 11px;
+  font-weight: 500;
+  color: #52525b;
+  text-transform: capitalize;
+  padding-bottom: 8px;
+}
+.heroui-calendar .rdp-day_button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #a1a1aa;
+  transition: all 150ms;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.heroui-calendar .rdp-day_button:hover {
+  background: rgba(255,255,255,0.06);
+  color: #fafafa;
+}
+.heroui-calendar .rdp-today .rdp-day_button {
+  color: var(--primary);
+  font-weight: 600;
+}
+.heroui-calendar .rdp-outside .rdp-day_button {
+  color: #3f3f46;
+}
+.heroui-calendar .rdp-selected .rdp-day_button {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  font-weight: 600;
+}
+.heroui-calendar .rdp-range_start .rdp-day_button,
+.heroui-calendar .rdp-range_end .rdp-day_button {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  font-weight: 600;
+  border-radius: 50% !important;
+  position: relative;
+  z-index: 2;
+}
+.heroui-calendar .rdp-range_middle {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.heroui-calendar .rdp-range_middle .rdp-day_button {
+  background: transparent !important;
+  color: color-mix(in srgb, var(--primary) 60%, white) !important;
+  border-radius: 0 !important;
+}
+.heroui-calendar .rdp-range_start {
+  border-radius: 50% 0 0 50%;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.heroui-calendar .rdp-range_end {
+  border-radius: 0 50% 50% 0;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.heroui-calendar .rdp-range_start.rdp-range_end {
+  border-radius: 50%;
+  background: transparent;
+}
+.heroui-calendar .rdp-disabled .rdp-day_button {
+  color: #27272a;
+  cursor: not-allowed;
+}
+
+@keyframes checkIn {
+  0% { transform: scale(0.5); opacity: 0; }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes checkDraw {
+  0% { stroke-dashoffset: 20; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes slideUp {
+  0% { transform: translateY(100%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes slideDown {
+  0% { transform: translateY(-100%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-pulse {
+  animation: none !important;
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite !important;
+}

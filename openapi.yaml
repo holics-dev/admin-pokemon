@@ -1,0 +1,2586 @@
+openapi: 3.0.3
+info:
+  title: ChutaAê Admin API
+  version: 1.0.0
+  description: Admin panel API for the ChutaAê prediction market platform
+
+servers:
+  - url: "{baseUrl}"
+    variables:
+      baseUrl:
+        default: http://localhost:8002
+
+tags:
+  - name: auth
+  - name: dashboard
+  - name: users
+  - name: markets
+  - name: events
+  - name: categories
+  - name: subcategories
+  - name: withdrawals
+  - name: deposits
+  - name: bonus-coupons
+  - name: fee-rules
+  - name: roles
+  - name: affiliates
+  - name: feature-cards
+  - name: audit
+  - name: system-config
+
+paths:
+  # ── AUTH ──────────────────────────────────────────────────
+  /v1/admin/auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 1
+      responses:
+        "200":
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  auth:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      admin:
+                        $ref: "#/components/schemas/AdminUser"
+                  ts:
+                    type: number
+
+  /v1/admin/auth/me:
+    get:
+      tags: [auth]
+      operationId: getMe
+      summary: Get current admin
+      responses:
+        "200":
+          description: Current admin user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  admin:
+                    $ref: "#/components/schemas/AdminUser"
+                  ts:
+                    type: number
+
+  # ── DASHBOARD ────────────────────────────────────────────
+  /v1/admin/dashboard/metrics:
+    get:
+      tags: [dashboard]
+      operationId: getDashboardMetrics
+      summary: Get dashboard metrics
+      responses:
+        "200":
+          description: Dashboard metrics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  metrics:
+                    $ref: "#/components/schemas/DashboardMetrics"
+                  ts:
+                    type: number
+
+  # ── ROLES ────────────────────────────────────────────────
+  /v1/admin/roles:
+    get:
+      tags: [roles]
+      operationId: getRoles
+      summary: List all roles
+      responses:
+        "200":
+          description: Roles list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  roles:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Role"
+                  ts:
+                    type: number
+    post:
+      tags: [roles]
+      operationId: createRole
+      summary: Create a role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoleBody"
+      responses:
+        "201":
+          description: Role created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  role:
+                    $ref: "#/components/schemas/Role"
+                  ts:
+                    type: number
+
+  /v1/admin/roles/{roleId}:
+    get:
+      tags: [roles]
+      operationId: getRole
+      summary: Get role by ID
+      parameters:
+        - name: roleId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Role details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  role:
+                    $ref: "#/components/schemas/Role"
+                  ts:
+                    type: number
+    put:
+      tags: [roles]
+      operationId: updateRole
+      summary: Update a role
+      parameters:
+        - name: roleId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRoleBody"
+      responses:
+        "200":
+          description: Role updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  role:
+                    $ref: "#/components/schemas/Role"
+                  ts:
+                    type: number
+
+  /v1/admin/roles/{roleId}/toggle-status:
+    patch:
+      tags: [roles]
+      operationId: toggleRoleStatus
+      summary: Toggle role active status
+      parameters:
+        - name: roleId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Role status toggled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  role:
+                    $ref: "#/components/schemas/Role"
+                  ts:
+                    type: number
+
+  # ── USERS ────────────────────────────────────────────────
+  /v1/admin/users:
+    get:
+      tags: [users]
+      operationId: getUsers
+      summary: List users
+      parameters:
+        - name: page
+          in: query
+          schema: { type: string, default: "1" }
+        - name: limit
+          in: query
+          schema: { type: string, default: "20" }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: isActive
+          in: query
+          schema: { type: string, enum: ["true", "false"] }
+        - name: sortBy
+          in: query
+          schema: { type: string, enum: [createdAt, email, firstName, balance, totalDeposited, lastLoginDate] }
+        - name: sortOrder
+          in: query
+          schema: { type: string, enum: [asc, desc] }
+      responses:
+        "200":
+          description: Paginated users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/User"
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+                  ts:
+                    type: number
+
+  /v1/admin/users/{userId}:
+    get:
+      tags: [users]
+      operationId: getUser
+      summary: Get user details
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: User details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: "#/components/schemas/UserDetail"
+                  ts:
+                    type: number
+    delete:
+      tags: [users]
+      operationId: deleteUser
+      summary: Delete a user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: User deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /v1/admin/users/{userId}/analytics:
+    get:
+      tags: [users]
+      operationId: getUserAnalytics
+      summary: Get user analytics
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: User analytics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  analytics:
+                    type: object
+                  ts:
+                    type: number
+
+  /v1/admin/users/{userId}/block:
+    post:
+      tags: [users]
+      operationId: blockUser
+      summary: Block/unblock user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [blocked]
+              properties:
+                blocked:
+                  type: boolean
+      responses:
+        "200":
+          description: User block status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      isActive: { type: boolean }
+                  ts:
+                    type: number
+
+  # ── MARKETS ──────────────────────────────────────────────
+  /v1/admin/markets:
+    get:
+      tags: [markets]
+      operationId: getMarkets
+      summary: List markets
+      parameters:
+        - name: page
+          in: query
+          schema: { type: string, default: "1" }
+        - name: limit
+          in: query
+          schema: { type: string, default: "20" }
+        - name: eventId
+          in: query
+          schema: { type: string }
+        - name: isActive
+          in: query
+          schema: { type: string, enum: ["true", "false"] }
+        - name: result
+          in: query
+          schema: { type: string, enum: ["yes", "no", "none"] }
+      responses:
+        "200":
+          description: Paginated markets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  markets:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Market"
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+                  ts:
+                    type: number
+    post:
+      tags: [markets]
+      operationId: createMarket
+      summary: Create a market
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMarketBody"
+      responses:
+        "201":
+          description: Market created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  market:
+                    $ref: "#/components/schemas/Market"
+                  ts:
+                    type: number
+
+  /v1/admin/markets/{marketId}:
+    get:
+      tags: [markets]
+      operationId: getMarket
+      summary: Get market details
+      parameters:
+        - name: marketId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Market details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  market:
+                    $ref: "#/components/schemas/Market"
+                  ts:
+                    type: number
+    put:
+      tags: [markets]
+      operationId: updateMarket
+      summary: Update a market
+      parameters:
+        - name: marketId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMarketBody"
+      responses:
+        "200":
+          description: Market updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  market:
+                    $ref: "#/components/schemas/Market"
+                  ts:
+                    type: number
+
+  /v1/admin/markets/{marketId}/resolve:
+    post:
+      tags: [markets]
+      operationId: resolveMarket
+      summary: Resolve a market
+      parameters:
+        - name: marketId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [result]
+              properties:
+                result:
+                  type: string
+                  enum: ["yes", "no"]
+      responses:
+        "200":
+          description: Market resolved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  settlement:
+                    type: object
+                  ts:
+                    type: number
+
+  # ── EVENTS ──────────────────────────────────────────────
+  /v1/admin/events:
+    get:
+      tags: [events]
+      operationId: getEvents
+      summary: List events
+      parameters:
+        - name: page
+          in: query
+          schema: { type: string, default: "1" }
+        - name: limit
+          in: query
+          schema: { type: string, default: "20" }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: categoryId
+          in: query
+          schema: { type: string }
+        - name: isActive
+          in: query
+          schema: { type: string, enum: ["true", "false"] }
+      responses:
+        "200":
+          description: Paginated events
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Event"
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+                  ts:
+                    type: number
+    post:
+      tags: [events]
+      operationId: createEvent
+      summary: Create an event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventBody"
+      responses:
+        "201":
+          description: Event created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  event:
+                    $ref: "#/components/schemas/Event"
+                  ts:
+                    type: number
+
+  /v1/admin/events/{eventId}:
+    get:
+      tags: [events]
+      operationId: getEvent
+      summary: Get event details
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Event details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  event:
+                    $ref: "#/components/schemas/Event"
+                  ts:
+                    type: number
+    put:
+      tags: [events]
+      operationId: updateEvent
+      summary: Update an event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEventBody"
+      responses:
+        "200":
+          description: Event updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  event:
+                    $ref: "#/components/schemas/Event"
+                  ts:
+                    type: number
+    delete:
+      tags: [events]
+      operationId: deleteEvent
+      summary: Delete an event
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Event deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # ── CATEGORIES ──────────────────────────────────────────
+  /v1/admin/categories:
+    get:
+      tags: [categories]
+      operationId: getCategories
+      summary: List categories
+      responses:
+        "200":
+          description: Categories list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  categories:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+                  ts:
+                    type: number
+    post:
+      tags: [categories]
+      operationId: createCategory
+      summary: Create category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1 }
+                description: { type: string }
+                imageUrl: { type: string }
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  category:
+                    $ref: "#/components/schemas/Category"
+                  ts:
+                    type: number
+
+  /v1/admin/categories/{categoryId}:
+    put:
+      tags: [categories]
+      operationId: updateCategory
+      summary: Update category
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 1 }
+                description: { type: string }
+                imageUrl: { type: string }
+                isActive: { type: boolean }
+      responses:
+        "200":
+          description: Category updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  category:
+                    $ref: "#/components/schemas/Category"
+                  ts:
+                    type: number
+    delete:
+      tags: [categories]
+      operationId: deleteCategory
+      summary: Delete category
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Category deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # ── SUBCATEGORIES ──────────────────────────────────────
+  /v1/admin/subcategories:
+    get:
+      tags: [subcategories]
+      operationId: getSubcategories
+      summary: List subcategories
+      parameters:
+        - name: categoryId
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Subcategories list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subcategories:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Subcategory"
+                  ts:
+                    type: number
+    post:
+      tags: [subcategories]
+      operationId: createSubcategory
+      summary: Create subcategory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categoryId, name]
+              properties:
+                categoryId: { type: string }
+                name: { type: string, minLength: 1 }
+                description: { type: string }
+                imageUrl: { type: string }
+      responses:
+        "201":
+          description: Subcategory created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subcategory:
+                    $ref: "#/components/schemas/Subcategory"
+                  ts:
+                    type: number
+
+  /v1/admin/subcategories/{subcategoryId}:
+    put:
+      tags: [subcategories]
+      operationId: updateSubcategory
+      summary: Update subcategory
+      parameters:
+        - name: subcategoryId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 1 }
+                description: { type: string }
+                imageUrl: { type: string }
+                categoryId: { type: string }
+      responses:
+        "200":
+          description: Subcategory updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subcategory:
+                    $ref: "#/components/schemas/Subcategory"
+                  ts:
+                    type: number
+    delete:
+      tags: [subcategories]
+      operationId: deleteSubcategory
+      summary: Delete subcategory
+      parameters:
+        - name: subcategoryId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Subcategory deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # ── WITHDRAWALS ─────────────────────────────────────────
+  /v1/admin/withdrawals:
+    get:
+      tags: [withdrawals]
+      operationId: getWithdrawals
+      summary: List withdrawals
+      parameters:
+        - name: page
+          in: query
+          schema: { type: string, default: "1" }
+        - name: limit
+          in: query
+          schema: { type: string, default: "20" }
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, processing, completed, rejected] }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: sortBy
+          in: query
+          schema: { type: string, enum: [createdAt, amount, status] }
+        - name: sortOrder
+          in: query
+          schema: { type: string, enum: [asc, desc] }
+      responses:
+        "200":
+          description: Paginated withdrawals
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  withdrawals:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Withdrawal"
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+                  ts:
+                    type: number
+
+  /v1/admin/withdrawals/{id}/approve:
+    post:
+      tags: [withdrawals]
+      operationId: approveWithdrawal
+      summary: Approve withdrawal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Withdrawal approved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  withdrawal:
+                    $ref: "#/components/schemas/Withdrawal"
+                  ts:
+                    type: number
+
+  /v1/admin/withdrawals/{id}/reject:
+    post:
+      tags: [withdrawals]
+      operationId: rejectWithdrawal
+      summary: Reject withdrawal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: Withdrawal rejected
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  withdrawal:
+                    $ref: "#/components/schemas/Withdrawal"
+                  ts:
+                    type: number
+
+  /v1/admin/withdrawals/{id}/pay:
+    post:
+      tags: [withdrawals]
+      operationId: payWithdrawal
+      summary: Mark withdrawal as paid
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount, pixKey, pixType]
+              properties:
+                amount: { type: number, minimum: 1 }
+                pixKey: { type: string, minLength: 1 }
+                pixType: { type: string, minLength: 1 }
+      responses:
+        "200":
+          description: Withdrawal paid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  withdrawal:
+                    $ref: "#/components/schemas/Withdrawal"
+                  ts:
+                    type: number
+
+  # ── DEPOSITS ────────────────────────────────────────────
+  /v1/admin/deposits:
+    get:
+      tags: [deposits]
+      operationId: getDeposits
+      summary: List deposits
+      parameters:
+        - name: page
+          in: query
+          schema: { type: string, default: "1" }
+        - name: limit
+          in: query
+          schema: { type: string, default: "20" }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: sortBy
+          in: query
+          schema: { type: string, enum: [createdAt, amount, status] }
+        - name: sortOrder
+          in: query
+          schema: { type: string, enum: [asc, desc] }
+      responses:
+        "200":
+          description: Paginated deposits
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deposits:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Deposit"
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+                  ts:
+                    type: number
+
+  /v1/admin/deposits/stats:
+    get:
+      tags: [deposits]
+      operationId: getDepositStats
+      summary: Get deposit statistics
+      responses:
+        "200":
+          description: Deposit stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stats:
+                    $ref: "#/components/schemas/DepositStats"
+                  ts:
+                    type: number
+
+  /v1/admin/withdrawals/stats:
+    get:
+      tags: [withdrawals]
+      operationId: getWithdrawalStats
+      summary: Get withdrawal statistics
+      responses:
+        "200":
+          description: Withdrawal stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stats:
+                    $ref: "#/components/schemas/WithdrawalStats"
+                  ts:
+                    type: number
+
+  # ── BONUS COUPONS ──────────────────────────────────────
+  /v1/admin/bonus-coupons:
+    get:
+      tags: [bonus-coupons]
+      operationId: getBonusCoupons
+      summary: List bonus coupons
+      responses:
+        "200":
+          description: Coupons list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  coupons:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/BonusCoupon"
+                  ts:
+                    type: number
+    post:
+      tags: [bonus-coupons]
+      operationId: createBonusCoupon
+      summary: Create bonus coupon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBonusCouponBody"
+      responses:
+        "201":
+          description: Coupon created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  coupon:
+                    $ref: "#/components/schemas/BonusCoupon"
+                  ts:
+                    type: number
+
+  /v1/admin/bonus-coupons/{id}:
+    put:
+      tags: [bonus-coupons]
+      operationId: updateBonusCoupon
+      summary: Update bonus coupon
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBonusCouponBody"
+      responses:
+        "200":
+          description: Coupon updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  coupon:
+                    $ref: "#/components/schemas/BonusCoupon"
+                  ts:
+                    type: number
+    delete:
+      tags: [bonus-coupons]
+      operationId: deleteBonusCoupon
+      summary: Delete bonus coupon
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Coupon deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # ── FEE RULES ──────────────────────────────────────────
+  /v1/admin/fee-rules:
+    get:
+      tags: [fee-rules]
+      operationId: getFeeRules
+      summary: List fee rules
+      responses:
+        "200":
+          description: Fee rules list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  feeRules:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FeeRule"
+                  ts:
+                    type: number
+    post:
+      tags: [fee-rules]
+      operationId: createFeeRule
+      summary: Create fee rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFeeRuleBody"
+      responses:
+        "201":
+          description: Fee rule created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  feeRule:
+                    $ref: "#/components/schemas/FeeRule"
+                  ts:
+                    type: number
+
+  /v1/admin/fee-rules/{id}:
+    put:
+      tags: [fee-rules]
+      operationId: updateFeeRule
+      summary: Update fee rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFeeRuleBody"
+      responses:
+        "200":
+          description: Fee rule updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  feeRule:
+                    $ref: "#/components/schemas/FeeRule"
+                  ts:
+                    type: number
+
+  # ── AFFILIATES ──────────────────────────────────────────
+  /v1/admin/affiliates:
+    get:
+      tags: [affiliates]
+      operationId: getAffiliates
+      summary: List affiliates
+      responses:
+        "200":
+          description: Affiliates list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  affiliates:
+                    type: array
+                    items:
+                      type: object
+                  ts:
+                    type: number
+
+  /v1/admin/affiliates/{id}:
+    get:
+      tags: [affiliates]
+      operationId: getAffiliate
+      summary: Get affiliate details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Affiliate details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  affiliate:
+                    type: object
+                  ts:
+                    type: number
+
+  /v1/admin/affiliates/{id}/approve:
+    post:
+      tags: [affiliates]
+      operationId: approveAffiliate
+      summary: Approve affiliate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Affiliate approved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  affiliate:
+                    type: object
+                  ts:
+                    type: number
+
+  /v1/admin/affiliates/{id}/reject:
+    post:
+      tags: [affiliates]
+      operationId: rejectAffiliate
+      summary: Reject affiliate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Affiliate rejected
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  affiliate:
+                    type: object
+                  ts:
+                    type: number
+
+  /v1/admin/affiliates/{id}/suspend:
+    post:
+      tags: [affiliates]
+      operationId: suspendAffiliate
+      summary: Suspend affiliate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Affiliate suspended
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  affiliate:
+                    type: object
+                  ts:
+                    type: number
+
+  # ── FEATURE CARDS ──────────────────────────────────────
+  /v1/admin/feature-cards:
+    get:
+      tags: [feature-cards]
+      operationId: getFeatureCards
+      summary: List feature cards
+      responses:
+        "200":
+          description: Feature cards list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  featureCards:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/FeatureCard"
+                  ts:
+                    type: number
+    post:
+      tags: [feature-cards]
+      operationId: createFeatureCard
+      summary: Create feature card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFeatureCardBody"
+      responses:
+        "201":
+          description: Feature card created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  featureCard:
+                    $ref: "#/components/schemas/FeatureCard"
+                  ts:
+                    type: number
+
+  /v1/admin/feature-cards/{id}:
+    put:
+      tags: [feature-cards]
+      operationId: updateFeatureCard
+      summary: Update feature card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFeatureCardBody"
+      responses:
+        "200":
+          description: Feature card updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  featureCard:
+                    $ref: "#/components/schemas/FeatureCard"
+                  ts:
+                    type: number
+    delete:
+      tags: [feature-cards]
+      operationId: deleteFeatureCard
+      summary: Delete feature card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Feature card deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # ── SYSTEM CONFIG ──────────────────────────────────────
+  /v1/admin/system-config/registration-bonus:
+    get:
+      tags: [system-config]
+      operationId: getRegistrationBonusConfig
+      summary: Get registration bonus config
+      responses:
+        "200":
+          description: Registration bonus config
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  config:
+                    $ref: "#/components/schemas/RegistrationBonusConfig"
+                  ts:
+                    type: number
+    put:
+      tags: [system-config]
+      operationId: updateRegistrationBonusConfig
+      summary: Update registration bonus config
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled, amount, rolloverMultiplier, expiryDays]
+              properties:
+                enabled: { type: boolean }
+                amount: { type: number, minimum: 0 }
+                rolloverMultiplier: { type: number, minimum: 1 }
+                expiryDays: { type: number, minimum: 1 }
+      responses:
+        "200":
+          description: Config updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  config:
+                    $ref: "#/components/schemas/RegistrationBonusConfig"
+                  ts:
+                    type: number
+
+  # ── AUDIT ──────────────────────────────────────────────
+  /v1/admin/audit/users:
+    get:
+      tags: [audit]
+      operationId: getAuditUsers
+      summary: List user activity logs
+      parameters:
+        - name: page
+          in: query
+          schema: { type: string, default: "1" }
+        - name: limit
+          in: query
+          schema: { type: string, default: "20" }
+        - name: userId
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Activity logs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activity:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ActivityLog"
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+                  ts:
+                    type: number
+
+  /v1/admin/audit/users/{userId}:
+    get:
+      tags: [audit]
+      operationId: getAuditUserDetail
+      summary: Get user audit detail
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: User audit detail
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  audit:
+                    type: object
+                  ts:
+                    type: number
+
+  /v1/admin/audit/users/{userId}/notes:
+    get:
+      tags: [audit]
+      operationId: getAuditUserNotes
+      summary: Get user audit notes
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: User notes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notes:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AuditNote"
+                  ts:
+                    type: number
+    post:
+      tags: [audit]
+      operationId: createAuditUserNote
+      summary: Add note to user
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string, minLength: 1 }
+      responses:
+        "201":
+          description: Note created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  note:
+                    $ref: "#/components/schemas/AuditNote"
+                  ts:
+                    type: number
+
+  /v1/admin/audit/notes/{noteId}:
+    delete:
+      tags: [audit]
+      operationId: deleteAuditNote
+      summary: Delete an admin note
+      parameters:
+        - name: noteId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Note deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /v1/admin/audit/markets:
+    get:
+      tags: [audit]
+      operationId: getAuditMarkets
+      summary: List market audit logs
+      parameters:
+        - name: page
+          in: query
+          schema: { type: string, default: "1" }
+        - name: limit
+          in: query
+          schema: { type: string, default: "20" }
+      responses:
+        "200":
+          description: Market audit logs
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  markets:
+                    type: array
+                    items:
+                      type: object
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+                  ts:
+                    type: number
+
+  /v1/admin/audit/markets/{marketId}:
+    get:
+      tags: [audit]
+      operationId: getAuditMarketDetail
+      summary: Get market audit detail
+      parameters:
+        - name: marketId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Market audit detail
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  audit:
+                    type: object
+                  ts:
+                    type: number
+
+  /v1/admin/audit/bonuses:
+    get:
+      tags: [audit]
+      operationId: getAuditBonuses
+      summary: List all user bonuses with audit data
+      parameters:
+        - name: page
+          in: query
+          schema: { type: string, default: "1" }
+        - name: limit
+          in: query
+          schema: { type: string, default: "20" }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, completed, expired, forfeited] }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Paginated bonus audit list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bonuses:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/BonusAuditItem"
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+                  ts:
+                    type: number
+
+  /v1/admin/audit/bonuses/stats:
+    get:
+      tags: [audit]
+      operationId: getAuditBonusStats
+      summary: Get bonus audit statistics
+      responses:
+        "200":
+          description: Bonus stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stats:
+                    $ref: "#/components/schemas/BonusAuditStats"
+                  ts:
+                    type: number
+
+  # ── CAMPAIGN AUDIT ────────────────────────────────────────
+  /v1/admin/audit/campaigns:
+    get:
+      tags: [audit]
+      operationId: getAuditCampaigns
+      summary: List users with campaign tracking data
+      parameters:
+        - name: page
+          in: query
+          schema: { type: string, default: "1" }
+        - name: limit
+          in: query
+          schema: { type: string, default: "20" }
+        - name: source
+          in: query
+          schema: { type: string }
+        - name: btag
+          in: query
+          schema: { type: string }
+        - name: hasDeposit
+          in: query
+          schema: { type: string, enum: ["true", "false"] }
+      responses:
+        "200":
+          description: Campaign audit data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  campaigns:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CampaignAuditItem"
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+                  ts:
+                    type: number
+
+  /v1/admin/audit/campaigns/stats:
+    get:
+      tags: [audit]
+      operationId: getAuditCampaignStats
+      summary: Get campaign audit statistics
+      responses:
+        "200":
+          description: Campaign stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stats:
+                    $ref: "#/components/schemas/CampaignAuditStats"
+                  ts:
+                    type: number
+
+  # ── WAITLIST ────────────────────────────────────────────
+  /v1/admin/waitlist:
+    get:
+      tags: [system-config]
+      operationId: getWaitlist
+      summary: List waitlist users
+      responses:
+        "200":
+          description: Waitlist
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  waitlist:
+                    type: array
+                    items:
+                      type: object
+                  ts:
+                    type: number
+
+components:
+  schemas:
+    SuccessResponse:
+      type: object
+      properties:
+        result:
+          type: object
+          properties:
+            success: { type: boolean }
+        ts: { type: number }
+
+    PaginationMeta:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        perPage: { type: integer }
+        pages: { type: integer }
+
+    AdminUser:
+      type: object
+      properties:
+        id: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+        userName: { type: string }
+        email: { type: string }
+        isActive: { type: boolean }
+        needToChangePassword: { type: boolean }
+        role:
+          $ref: "#/components/schemas/Role"
+
+    Role:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        permission:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+        level: { type: integer }
+        isDefault: { type: boolean }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    CreateRoleBody:
+      type: object
+      required: [name, permission, level]
+      properties:
+        name: { type: string, minLength: 1 }
+        description: { type: string }
+        permission:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+        level: { type: integer, minimum: 1 }
+
+    UpdateRoleBody:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        description: { type: string }
+        permission:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+        level: { type: integer, minimum: 1 }
+
+    DashboardMetrics:
+      type: object
+      properties:
+        totalUsers: { type: integer }
+        activeUsers: { type: integer }
+        newUsersToday: { type: integer }
+        newUsersThisWeek: { type: integer }
+        newUsersThisMonth: { type: integer }
+        totalDeposits: { type: integer }
+        totalDepositAmount: { type: number }
+        depositsToday: { type: integer }
+        depositAmountToday: { type: number }
+        totalWithdrawals: { type: integer }
+        totalWithdrawalAmount: { type: number }
+        pendingWithdrawals: { type: integer }
+        totalOrders: { type: integer }
+        totalTrades: { type: integer }
+        totalVolume: { type: number }
+        totalMarkets: { type: integer }
+        activeMarkets: { type: integer }
+        resolvedMarkets: { type: integer }
+        totalEvents: { type: integer }
+        activeEvents: { type: integer }
+        houseBalance: { type: number }
+        totalFTDUsers: { type: integer }
+        ftdToday: { type: integer }
+        sameDayFTDToday: { type: integer }
+        delayedFTDToday: { type: integer }
+        avgFirstDeposit: { type: number }
+        ftdRatePercent: { type: number }
+        registrationsToday: { type: integer }
+        ftdRateTodayPercent: { type: number }
+        avgDepositPerUser: { type: number }
+        uniqueDepositors: { type: integer }
+        userGrowthLast30Days:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string }
+              count: { type: integer }
+        revenueChart:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string }
+              revenue: { type: number }
+              fees: { type: number }
+        volumeByCategory:
+          type: array
+          items:
+            type: object
+            properties:
+              category: { type: string }
+              volume: { type: number }
+        recentActivity:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              type: { type: string }
+              description: { type: string }
+              timestamp: { type: string }
+
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        username: { type: string }
+        firstName: { type: string }
+        lastName: { type: string }
+        phone: { type: string, nullable: true }
+        cpf: { type: string, nullable: true }
+        isActive: { type: boolean }
+        isEmailVerified: { type: boolean }
+        authProvider: { type: string }
+        isOnboardingComplete: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        lastLoginDate: { type: string, format: date-time, nullable: true }
+        balance: { type: number }
+        bonusBalance: { type: number }
+
+    UserDetail:
+      allOf:
+        - $ref: "#/components/schemas/User"
+        - type: object
+          properties:
+            profileImage: { type: string, nullable: true }
+            dateOfBirth: { type: string, format: date-time, nullable: true }
+            countryCode: { type: string, nullable: true }
+            city: { type: string, nullable: true }
+            stateCode: { type: string, nullable: true }
+            currencyCode: { type: string, nullable: true }
+            locale: { type: string, nullable: true }
+            walletAddress: { type: string, nullable: true }
+            utmData: { type: object, nullable: true }
+            landingUrl: { type: string, nullable: true }
+            btag: { type: string, nullable: true }
+            registrationBonusStatus: { type: string, nullable: true }
+            updatedAt: { type: string, format: date-time, nullable: true }
+            referredByAffiliateId: { type: string, nullable: true }
+            wallet:
+              nullable: true
+              $ref: "#/components/schemas/UserWallet"
+            ordersCount: { type: integer }
+            tradesCount: { type: integer }
+            depositsCount: { type: integer }
+            withdrawalsCount: { type: integer }
+            recentDeposits:
+              type: array
+              items:
+                $ref: "#/components/schemas/UserDeposit"
+            recentWithdrawals:
+              type: array
+              items:
+                $ref: "#/components/schemas/UserWithdrawal"
+            recentOrders:
+              type: array
+              items:
+                $ref: "#/components/schemas/UserOrder"
+            recentTrades:
+              type: array
+              items:
+                $ref: "#/components/schemas/UserTrade"
+            recentActivity:
+              type: array
+              items:
+                $ref: "#/components/schemas/UserActivityLog"
+            notes:
+              type: array
+              items:
+                $ref: "#/components/schemas/UserNote"
+            bonuses:
+              type: array
+              items:
+                $ref: "#/components/schemas/UserBonus"
+            referral:
+              nullable: true
+              $ref: "#/components/schemas/UserReferral"
+            loginHistory:
+              type: array
+              items:
+                $ref: "#/components/schemas/LoginLog"
+            emailHistory:
+              type: array
+              items:
+                $ref: "#/components/schemas/EmailLog"
+            openOrders:
+              type: array
+              items:
+                $ref: "#/components/schemas/UserOrder"
+            affiliateData:
+              $ref: "#/components/schemas/UserAffiliateData"
+              nullable: true
+            watchlist:
+              type: array
+              items:
+                $ref: "#/components/schemas/UserWatchlistItem"
+            analytics:
+              type: object
+              properties:
+                totalConfirmedDeposits: { type: number }
+                confirmedDepositCount: { type: integer }
+                totalTrades: { type: integer }
+                totalTraded: { type: number }
+                wins: { type: integer }
+                losses: { type: integer }
+                profit: { type: number }
+            balanceAdjustments:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string }
+                  adminEmail: { type: string, nullable: true }
+                  amountCents: { type: number }
+                  type: { type: string }
+                  reason: { type: string, nullable: true }
+                  previousBalance: { type: number, nullable: true }
+                  newBalance: { type: number, nullable: true }
+                  previousBonusBalance: { type: number, nullable: true }
+                  newBonusBalance: { type: number, nullable: true }
+                  createdAt: { type: string, format: date-time }
+
+    UserWallet:
+      type: object
+      properties:
+        balance: { type: number }
+        heldBalance: { type: number }
+        totalDeposited: { type: number }
+        bonusBalance: { type: number }
+        depositRolloverTarget: { type: number }
+        depositRolloverProgress: { type: number }
+
+    UserDeposit:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        amount: { type: number }
+        status: { type: string }
+        externalId: { type: string, nullable: true }
+        clientReferenceId: { type: string, nullable: true }
+        pixCopyPaste: { type: string, nullable: true }
+        confirmedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    UserWithdrawal:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        amount: { type: number }
+        status: { type: string }
+        pixKey: { type: string, nullable: true }
+        pixType: { type: string, nullable: true }
+        externalId: { type: string, nullable: true }
+        endToEndId: { type: string, nullable: true }
+        clientReferenceId: { type: string, nullable: true }
+        completedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    UserOrder:
+      type: object
+      properties:
+        id: { type: string }
+        orderId: { type: string }
+        userId: { type: string }
+        marketId: { type: string }
+        marketTitle: { type: string, nullable: true }
+        predictionSide: { type: string }
+        price: { type: number }
+        quantity: { type: number }
+        quantityFilled: { type: number }
+        type: { type: string }
+        status: { type: string }
+        costBasis: { type: number }
+        createdAt: { type: string, format: date-time }
+
+    UserTrade:
+      type: object
+      properties:
+        id: { type: string }
+        tradeId: { type: string }
+        takerUserId: { type: string }
+        makerUserId: { type: string }
+        marketId: { type: string }
+        marketTitle: { type: string, nullable: true }
+        takerPrice: { type: number }
+        makerPrice: { type: number }
+        quantity: { type: number }
+        createdAt: { type: string, format: date-time }
+
+    UserActivityLog:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        method: { type: string }
+        path: { type: string }
+        statusCode: { type: integer }
+        ip: { type: string, nullable: true }
+        userAgent: { type: string, nullable: true }
+        duration: { type: number, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    UserNote:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        adminEmail: { type: string }
+        content: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    UserBonus:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        couponId: { type: string, nullable: true }
+        bonusAmount: { type: number }
+        rolloverTarget: { type: number }
+        rolloverProgress: { type: number }
+        status: { type: string }
+        activatedAt: { type: string, format: date-time, nullable: true }
+        completedAt: { type: string, format: date-time, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    UserReferral:
+      type: object
+      properties:
+        affiliateId: { type: string }
+        totalDeposited: { type: number }
+        totalVolume: { type: number }
+        commissionGenerated: { type: number }
+
+    LoginLog:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string, nullable: true }
+        email: { type: string }
+        success: { type: boolean }
+        authProvider: { type: string, nullable: true }
+        ip: { type: string, nullable: true }
+        userAgent: { type: string, nullable: true }
+        failReason: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    EmailLog:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string, nullable: true }
+        email: { type: string }
+        type: { type: string }
+        subject: { type: string, nullable: true }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    UserAffiliateData:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        code: { type: string }
+        status: { type: string }
+        commissionRate: { type: number }
+        totalReferrals: { type: integer }
+        totalDepositsFromReferrals: { type: number }
+        totalCommissionEarned: { type: number }
+        totalVolumeFromReferrals: { type: number }
+        approvedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    UserWatchlistItem:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        eventId: { type: string }
+        eventTitle: { type: string, nullable: true }
+        eventTicker: { type: string, nullable: true }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    Market:
+      type: object
+      properties:
+        id: { type: string }
+        eventId: { type: string }
+        title: { type: string }
+        yesTitle: { type: string, nullable: true }
+        noTitle: { type: string, nullable: true }
+        openAt: { type: string, format: date-time }
+        closeAt: { type: string, format: date-time }
+        isActive: { type: boolean }
+        result: { type: string, nullable: true }
+        poolSize: { type: number }
+        volume: { type: number }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        eventTitle: { type: string, nullable: true }
+        eventTicker: { type: string, nullable: true }
+
+    CreateMarketBody:
+      type: object
+      required: [eventId, title]
+      properties:
+        eventId: { type: string }
+        title: { type: string, minLength: 1 }
+        yesTitle: { type: string }
+        noTitle: { type: string }
+        openAt: { type: string, format: date-time }
+        closeAt: { type: string, format: date-time }
+        poolSize: { type: number, minimum: 1000 }
+
+    UpdateMarketBody:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        yesTitle: { type: string }
+        noTitle: { type: string }
+        openAt: { type: string, format: date-time }
+        closeAt: { type: string, format: date-time }
+        isActive: { type: boolean }
+
+    Event:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        subtitle: { type: string, nullable: true }
+        ticker: { type: string }
+        categoryId: { type: string }
+        subcategoryId: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        rulesSummary: { type: string, nullable: true }
+        isActive: { type: boolean }
+        isTrending: { type: boolean }
+        isNew: { type: boolean }
+        showOnTop: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        categoryName: { type: string, nullable: true }
+
+    CreateEventBody:
+      type: object
+      required: [title, ticker, categoryId]
+      properties:
+        title: { type: string, minLength: 1 }
+        subtitle: { type: string }
+        ticker: { type: string, minLength: 1 }
+        categoryId: { type: string }
+        subcategoryId: { type: string }
+        imageUrl: { type: string }
+        rulesSummary: { type: string }
+
+    UpdateEventBody:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        subtitle: { type: string }
+        ticker: { type: string, minLength: 1 }
+        categoryId: { type: string }
+        subcategoryId: { type: string }
+        imageUrl: { type: string }
+        rulesSummary: { type: string }
+        isActive: { type: boolean }
+        isTrending: { type: boolean }
+        isNew: { type: boolean }
+        showOnTop: { type: boolean }
+
+    Category:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        eventCount: { type: integer }
+
+    Subcategory:
+      type: object
+      properties:
+        id: { type: string }
+        categoryId: { type: string }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Withdrawal:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        amount: { type: number }
+        status: { type: string }
+        pixKey: { type: string, nullable: true }
+        pixType: { type: string, nullable: true }
+        bankName: { type: string, nullable: true }
+        accountHolder: { type: string, nullable: true }
+        cpf: { type: string, nullable: true }
+        reasonForRejection: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        userEmail: { type: string, nullable: true }
+        userName: { type: string, nullable: true }
+
+    Deposit:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        amount: { type: number }
+        status: { type: string }
+        method: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        userEmail: { type: string, nullable: true }
+        userName: { type: string, nullable: true }
+
+    DepositStats:
+      type: object
+      properties:
+        totalCount: { type: integer }
+        totalAmount: { type: number }
+        pendingCount: { type: integer }
+        confirmedCount: { type: integer }
+        failedCount: { type: integer }
+        expiredCount: { type: integer }
+        dailyStats:
+          type: array
+          items:
+            type: object
+            properties:
+              date: { type: string }
+              count: { type: integer }
+              amount: { type: number }
+
+    WithdrawalStats:
+      type: object
+      properties:
+        totalCount: { type: integer }
+        totalAmount: { type: number }
+        pendingCount: { type: integer }
+        pendingAmount: { type: number }
+        processingCount: { type: integer }
+        completedCount: { type: integer }
+        completedAmount: { type: number }
+        rejectedCount: { type: integer }
+        rejectedAmount: { type: number }
+
+    BonusCoupon:
+      type: object
+      properties:
+        id: { type: string }
+        code: { type: string }
+        bonusAmount: { type: number }
+        bonusPercentage: { type: number, nullable: true }
+        maxBonusAmount: { type: number, nullable: true }
+        rolloverMultiplier: { type: number }
+        maxUses: { type: integer, nullable: true }
+        usedCount: { type: integer }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        firstDepositOnly: { type: boolean }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    CreateBonusCouponBody:
+      type: object
+      required: [code, bonusAmount, rolloverMultiplier]
+      properties:
+        code: { type: string, minLength: 1 }
+        bonusAmount: { type: number, minimum: 0 }
+        bonusPercentage: { type: number }
+        maxBonusAmount: { type: number }
+        rolloverMultiplier: { type: number, minimum: 1 }
+        maxUses: { type: integer }
+        expiresAt: { type: string, format: date-time }
+        firstDepositOnly: { type: boolean }
+
+    UpdateBonusCouponBody:
+      type: object
+      properties:
+        code: { type: string, minLength: 1 }
+        bonusAmount: { type: number }
+        bonusPercentage: { type: number }
+        maxBonusAmount: { type: number }
+        rolloverMultiplier: { type: number }
+        maxUses: { type: integer }
+        expiresAt: { type: string, format: date-time }
+        firstDepositOnly: { type: boolean }
+        isActive: { type: boolean }
+
+    FeeRule:
+      type: object
+      properties:
+        id: { type: string }
+        feeName: { type: string }
+        makerFee: { type: number, nullable: true }
+        takerFee: { type: number, nullable: true }
+        fee: { type: number, nullable: true }
+        isPercentage: { type: boolean }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    CreateFeeRuleBody:
+      type: object
+      required: [feeName]
+      properties:
+        feeName: { type: string, minLength: 1 }
+        makerFee: { type: number }
+        takerFee: { type: number }
+        fee: { type: number }
+        isPercentage: { type: boolean }
+
+    UpdateFeeRuleBody:
+      type: object
+      properties:
+        feeName: { type: string, minLength: 1 }
+        makerFee: { type: number }
+        takerFee: { type: number }
+        fee: { type: number }
+        isPercentage: { type: boolean }
+        isActive: { type: boolean }
+
+    FeatureCard:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string, nullable: true }
+        featureImage: { type: string, nullable: true }
+        sequence: { type: integer }
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    CreateFeatureCardBody:
+      type: object
+      required: [title, sequence]
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        featureImage: { type: string }
+        sequence: { type: integer, minimum: 0 }
+
+    UpdateFeatureCardBody:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        featureImage: { type: string }
+        sequence: { type: integer, minimum: 0 }
+        isActive: { type: boolean }
+
+    RegistrationBonusConfig:
+      type: object
+      properties:
+        id: { type: string }
+        enabled: { type: boolean }
+        amount: { type: number }
+        rolloverMultiplier: { type: number }
+        expiryDays: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    ActivityLog:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string, nullable: true }
+        method: { type: string }
+        path: { type: string }
+        statusCode: { type: integer }
+        ip: { type: string, nullable: true }
+        userAgent: { type: string, nullable: true }
+        duration: { type: integer, nullable: true }
+        createdAt: { type: string, format: date-time }
+        userEmail: { type: string, nullable: true }
+
+    AuditNote:
+      type: object
+      properties:
+        id: { type: integer }
+        userId: { type: string }
+        adminEmail: { type: string }
+        content: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    BonusAuditItem:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        couponId: { type: string }
+        couponCode: { type: string, nullable: true }
+        userEmail: { type: string, nullable: true }
+        userName: { type: string, nullable: true }
+        userLastName: { type: string, nullable: true }
+        bonusAmount: { type: integer }
+        rolloverTarget: { type: integer }
+        rolloverProgress: { type: integer }
+        rolloverPercent: { type: integer }
+        status: { type: string }
+        activatedAt: { type: string, format: date-time, nullable: true }
+        completedAt: { type: string, format: date-time, nullable: true }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        walletBalance: { type: number }
+        walletBonus: { type: integer }
+        walletRolloverTarget: { type: number }
+        walletRolloverProgress: { type: number }
+
+    BonusAuditStats:
+      type: object
+      properties:
+        totalBonuses: { type: integer }
+        activeBonuses: { type: integer }
+        completedBonuses: { type: integer }
+        expiredBonuses: { type: integer }
+        forfeitedBonuses: { type: integer }
+        totalBonusAmount: { type: integer }
+        activeBonusAmount: { type: integer }
+        totalRolloverProgress: { type: integer }
+        totalRolloverTarget: { type: integer }
+
+    CampaignAuditItem:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string }
+        firstName: { type: string, nullable: true }
+        lastName: { type: string, nullable: true }
+        btag: { type: string, nullable: true }
+        utmSource: { type: string, nullable: true }
+        utmMedium: { type: string, nullable: true }
+        utmCampaign: { type: string, nullable: true }
+        utmContent: { type: string, nullable: true }
+        utmTerm: { type: string, nullable: true }
+        fbclid: { type: string, nullable: true }
+        landingUrl: { type: string, nullable: true }
+        registrationBonusStatus: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        lastLoginDate: { type: string, format: date-time, nullable: true }
+        isActive: { type: boolean }
+        balance: { type: number }
+        bonusBalance: { type: integer }
+        totalDeposited: { type: number }
+        depositCount: { type: integer }
+        totalDepositedAmount: { type: number }
+        orderCount: { type: integer }
+        tradeCount: { type: integer }
+        hasFTD: { type: boolean }
+
+    CampaignAuditStats:
+      type: object
+      properties:
+        totalTracked: { type: integer }
+        facebookUsers: { type: integer }
+        googleUsers: { type: integer }
+        paidUsers: { type: integer }
+        organicUsers: { type: integer }
+        uniqueBtags: { type: integer }
+        uniqueCampaigns: { type: integer }
+        usersWithFTD: { type: integer }
+        facebookFTD: { type: integer }
+        totalFTDAmount: { type: number }
+        activeToday: { type: integer }
+        activeWeek: { type: integer }
+        activeMonth: { type: integer }
